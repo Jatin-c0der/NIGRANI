@@ -1,645 +1,134 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#ffffff">
-  <meta name="description" content="Explore community safety reports on the NIGRANI map.">
-
-  <title>Live Map — NIGRANI</title>
-
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-
-  <style>
-    :root {
-      --lime: #b7ff42;
-      --lime-soft: #efffd7;
-      --ink: #151713;
-      --muted: #70746b;
-      --line: #e8eae4;
-      --paper: #ffffff;
-      --soft: #f7f8f4;
-      --red: #e34f4f;
-      --orange: #e99a2d;
-      --green: #5c9c46;
-    }
-
-    * {
-      box-sizing: border-box;
-    }
-
-    body {
-      margin: 0;
-      background: var(--paper);
-      color: var(--ink);
-      font-family: "DM Sans", sans-serif;
-      -webkit-font-smoothing: antialiased;
-    }
-
-    a {
-      color: inherit;
-      text-decoration: none;
-    }
-
-    button {
-      font: inherit;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    button:focus-visible,
-    a:focus-visible {
-      outline: 3px solid #86c925;
-      outline-offset: 3px;
-    }
-
-    .wrap {
-      width: min(1160px, calc(100% - 40px));
-      margin: auto;
-    }
-
-    header {
-      min-height: 70px;
-      border-bottom: 1px solid var(--line);
-      display: flex;
-      align-items: center;
-    }
-
-    .nav {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 20px;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 9px;
-      font-family: "Space Grotesk", sans-serif;
-      font-weight: 700;
-      letter-spacing: -.7px;
-      font-size: 21px;
-      flex-shrink: 0;
-    }
-
-    .brand-mark {
-      width: 30px;
-      height: 30px;
-      border-radius: 9px;
-      background: var(--lime);
-      display: grid;
-      place-items: center;
-      font-size: 15px;
-    }
-
-    .links {
-      display: flex;
-      gap: 22px;
-      align-items: center;
-      font-size: 12px;
-      color: #55594f;
-    }
-
-    .links a:hover,
-    .links a.active {
-      color: var(--ink);
-    }
-
-    .links a.active {
-      font-weight: 700;
-    }
-
-    .nav-cta {
-      background: var(--ink);
-      color: white;
-      padding: 10px 14px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 700;
-      white-space: nowrap;
-    }
-
-    main {
-      padding: 36px 0 45px;
-    }
-
-    .eyebrow {
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: 1.5px;
-      text-transform: uppercase;
-      color: #5f7d37;
-    }
-
-    h1 {
-      font: 600 clamp(32px, 5vw, 46px)/1.08 "Space Grotesk", sans-serif;
-      letter-spacing: -1.8px;
-      margin: 11px 0;
-    }
-
-    .intro {
-      color: var(--muted);
-      font-size: 13px;
-      line-height: 1.65;
-      max-width: 600px;
-      margin: 0;
-    }
-
-    .toolbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-      margin: 24px 0 14px;
-    }
-
-    .live-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 9px 12px;
-      background: var(--soft);
-      border: 1px solid var(--line);
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 700;
-    }
-
-    .dot {
-      width: 8px;
-      height: 8px;
-      flex-shrink: 0;
-      border-radius: 50%;
-      background: #70b84c;
-      box-shadow: 0 0 0 4px #70b84c20;
-    }
-
-    .refresh {
-      border: 1px solid #dfe2d9;
-      background: white;
-      border-radius: 999px;
-      padding: 10px 14px;
-      font-weight: 700;
-      font-size: 11px;
-      cursor: pointer;
-    }
-
-    .refresh:hover {
-      background: var(--soft);
-    }
-
-    .refresh:disabled {
-      opacity: .6;
-      cursor: wait;
-    }
-
-    .layout {
-      display: grid;
-      grid-template-columns: minmax(0, 1.7fr) minmax(240px, .8fr);
-      gap: 15px;
-      align-items: stretch;
-    }
-
-    .map-card,
-    .side-card {
-      border: 1px solid var(--line);
-      border-radius: 16px;
-      overflow: hidden;
-      background: white;
-      min-width: 0;
-    }
-
-    .card-head {
-      padding: 15px 17px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      border-bottom: 1px solid var(--line);
-    }
-
-    .card-head h2 {
-      font: 600 15px "Space Grotesk", sans-serif;
-      margin: 0;
-    }
-
-    .small-label {
-      font-size: 10px;
-      color: var(--muted);
-    }
-
-    #dynamicMap {
-      height: 460px;
-      width: 100%;
-      background: #eef1e9;
-      z-index: 1;
-    }
-
-    .map-legend {
-      display: flex;
-      gap: 13px;
-      flex-wrap: wrap;
-      padding: 12px 15px;
-      border-top: 1px solid var(--line);
-      font-size: 10px;
-      color: #53574e;
-    }
-
-    .legend-item {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .legend-dot {
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-    }
-
-    .side-stack {
-      display: grid;
-      gap: 15px;
-      align-content: start;
-    }
-
-    .stats {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 9px;
-      padding: 13px;
-    }
-
-    .stat {
-      padding: 14px;
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      background: var(--soft);
-      min-width: 0;
-    }
-
-    .stat-label {
-      font-size: 10px;
-      color: var(--muted);
-      margin-bottom: 9px;
-    }
-
-    .stat-value {
-      font: 600 28px/1 "Space Grotesk", sans-serif;
-      letter-spacing: -1px;
-      overflow-wrap: anywhere;
-    }
-
-    .stat-note {
-      font-size: 10px;
-      color: var(--muted);
-      margin-top: 7px;
-    }
-
-    .status-card {
-      padding: 17px;
-    }
-
-    .status-card h3 {
-      font: 600 16px "Space Grotesk", sans-serif;
-      margin: 0 0 8px;
-    }
-
-    .status-card p {
-      font-size: 11px;
-      color: var(--muted);
-      line-height: 1.65;
-      margin: 0 0 13px;
-    }
-
-    .status-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      padding: 11px 0;
-      border-top: 1px solid var(--line);
-      font-size: 11px;
-    }
-
-    .status-row strong {
-      font-weight: 700;
-    }
-
-    .status-row span {
-      color: var(--muted);
-      text-align: right;
-      overflow-wrap: anywhere;
-    }
-
-    .note {
-      font-size: 10px;
-      color: var(--muted);
-      line-height: 1.6;
-      margin-top: 15px;
-    }
-
-    footer {
-      border-top: 1px solid var(--line);
-      padding: 19px 0;
-      color: var(--muted);
-      font-size: 10px;
-    }
-
-    .leaflet-popup-content-wrapper {
-      border-radius: 11px;
-    }
-
-    .popup-title {
-      font-weight: 700;
-      margin-bottom: 5px;
-      overflow-wrap: anywhere;
-    }
-
-    .popup-meta {
-      font-size: 11px;
-      color: #60645b;
-      line-height: 1.6;
-    }
-
-    .error {
-      display: none;
-      padding: 12px 15px;
-      color: #8b3232;
-      background: #fff3f2;
-      border-top: 1px solid #f4d6d3;
-      font-size: 11px;
-      line-height: 1.55;
-      overflow-wrap: anywhere;
-    }
-
-    @media (max-width: 850px) {
-      .layout {
-        grid-template-columns: 1fr;
-      }
-
-      .side-stack {
-        grid-template-columns: 1fr 1fr;
-      }
-
-      #dynamicMap {
-        height: 400px;
-      }
-    }
-
-    @media (max-width: 600px) {
-      .wrap {
-        width: calc(100% - 28px);
-      }
-
-      header {
-        min-height: 62px;
-      }
-
-      .brand {
-        font-size: 19px;
-      }
-
-      .links {
-        gap: 12px;
-        font-size: 11px;
-      }
-
-      .links a:nth-child(2),
-      .nav-cta {
-        display: none;
-      }
-
-      main {
-        padding: 27px 0 32px;
-      }
-
-      h1 {
-        font-size: 34px;
-        letter-spacing: -1.2px;
-      }
-
-      .intro {
-        font-size: 12px;
-      }
-
-      .toolbar {
-        margin-top: 19px;
-      }
-
-      .live-pill {
-        max-width: 100%;
-      }
-
-      #mapStatus {
-        overflow-wrap: anywhere;
-      }
-
-      #dynamicMap {
-        height: 340px;
-      }
-
-      .side-stack {
-        grid-template-columns: 1fr;
-        gap: 11px;
-      }
-
-      .card-head {
-        padding: 13px;
-      }
-
-      .stats {
-        padding: 11px;
-      }
-
-      .stat {
-        padding: 12px;
-      }
-
-      .stat-value {
-        font-size: 25px;
-      }
-
-      .map-legend {
-        gap: 10px;
-        padding: 11px;
-      }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      *,
-      *::before,
-      *::after {
-        scroll-behavior: auto !important;
-        transition: none !important;
-      }
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f7f7f4">
+<meta name="description" content="Explore community safety reports on the NIGRANI map.">
+<title>Live Map — NIGRANI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="style.css">
+<style>
+.layout{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(260px,.8fr);gap:15px;align-items:start}
+.live-pill{display:inline-flex;align-items:center;gap:8px;padding:10px 14px;background:var(--card);border:1px solid var(--line);border-radius:30px;font-size:11px;font-weight:700}
+.dot{width:8px;height:8px;flex-shrink:0;border-radius:50%;background:#70b84c;box-shadow:0 0 0 4px #70b84c28}
+.toolbar-row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:15px}
+.map-panel{padding:0;overflow:hidden}
+.map-panel .panel-head{padding:16px 18px 0;margin-bottom:14px}
+.small-label{font-size:10px;color:var(--muted)}
+#dynamicMap{height:min(620px,calc(100vh - 300px));min-height:380px;width:100%;background:var(--soft);z-index:1}
+.map-legend{display:flex;gap:14px;flex-wrap:wrap;padding:13px 18px;border-top:1px solid var(--line);font-size:11px;font-weight:600;color:var(--sub)}
+.legend-item{display:flex;align-items:center;gap:6px}
+.legend-dot{width:9px;height:9px;border-radius:50%;display:inline-block}
+.error{display:none;padding:13px 18px;color:#b02834;background:#ffe7e8;border-top:1px solid #f3c9cc;font-size:12px;line-height:1.55;overflow-wrap:anywhere}
+body[data-theme="dark"] .error{background:#3a1f22;color:#ff8d87;border-top-color:#5a2a2e}
+.side-stack{display:grid;gap:15px}
+.mini-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.mini{padding:14px;border-radius:16px;background:var(--soft);min-width:0}
+.mini label{display:block;font-size:10px;color:var(--muted);margin-bottom:8px;font-weight:600}
+.mini strong{font:700 26px/1 var(--display);letter-spacing:-1px;overflow-wrap:anywhere}
+.mini.red strong{color:var(--red)}.mini.amber strong{color:var(--amber)}.mini.green strong{color:var(--green)}
+.info-card p{font-size:12px;color:var(--muted);line-height:1.65;margin:0 0 12px}
+.status-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 0;border-top:1px solid var(--line);font-size:12px}
+.status-row strong{font-weight:700}
+.status-row span{color:var(--muted);text-align:right;overflow-wrap:anywhere}
+.note{font-size:10px;color:var(--muted);line-height:1.6;margin-top:14px}
+.leaflet-container{font-family:var(--body)}
+.leaflet-popup-content-wrapper{border-radius:14px}
+.popup-title{font-weight:700;margin-bottom:5px;overflow-wrap:anywhere}
+.popup-meta{font-size:11px;color:#60645b;line-height:1.6}
+body[data-theme="dark"] .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.95) contrast(.9)}
+body[data-theme="dark"] .leaflet-popup-content-wrapper,body[data-theme="dark"] .leaflet-popup-tip{background:#111a29;color:#edf2fa}
+body[data-theme="dark"] .popup-meta{color:#9aa8bc}
+body[data-theme="dark"] .leaflet-control-zoom a{background:#1b293b;color:#edf2fa;border-color:#29364a}
+body[data-theme="dark"] .leaflet-control-attribution{background:#111a29cc;color:#9aa8bc}
+body[data-theme="dark"] .leaflet-control-attribution a{color:#c8f45a}
+@media(max-width:980px){.layout{grid-template-columns:1fr}.side-stack{grid-template-columns:1fr 1fr}#dynamicMap{height:420px}}
+@media(max-width:560px){.side-stack{grid-template-columns:1fr}#dynamicMap{height:340px;min-height:300px}.map-legend{gap:10px;padding:11px 13px}}
+</style>
 </head>
-
 <body>
-
-<header>
-  <div class="wrap nav">
-    <a class="brand" href="index.html" aria-label="NIGRANI home">
-      <span class="brand-mark">N</span>
-      NIGRANI
-    </a>
-
-    <nav class="links" aria-label="Main navigation">
-      <a href="index.html">Home</a>
-      <a href="report.html">Report</a>
-      <a class="active" href="map.html" aria-current="page">Live map</a>
-      <a href="feed.html">Public feed</a>
-    </nav>
-
-    <a class="nav-cta" href="report.html">＋ Report a hazard</a>
+<div class="app">
+<aside class="sidebar">
+  <a class="brand" href="index.html"><span class="brand-mark">N</span><span>NIGRANI<small>Civic Intelligence</small></span></a>
+  <nav class="side-nav" aria-label="Main navigation">
+    <a href="index.html"><span class="nav-icon">⌂</span>Home</a>
+    <a href="report.html"><span class="nav-icon">▣</span>Report Issue</a>
+    <a class="active" aria-current="page" href="map.html"><span class="nav-icon">⌖</span>Map</a>
+    <a href="feed.html"><span class="nav-icon">▥</span>Reports Feed</a>
+    <a href="index.html#about"><span class="nav-icon">ⓘ</span>About</a>
+  </nav>
+  <div class="side-bottom">
+    <div class="side-art"></div>
+    <div class="side-caption">A safer city,<br><span>together.</span></div>
+    <button class="theme-switch" id="themeToggle" type="button" aria-label="Switch to dark mode" aria-pressed="false">☼ <span class="switch" aria-hidden="true"><i></i></span> ☾</button>
   </div>
-</header>
+</aside>
 
-<main class="wrap">
-
-  <div class="eyebrow">Community safety · Map view</div>
-
-  <h1>The city, at a glance.</h1>
-
-  <p class="intro">
-    Explore submitted reports. Markers appear when reports include valid location coordinates.
-  </p>
-
-  <div class="toolbar">
-    <div class="live-pill">
-      <span class="dot"></span>
-      <span id="mapStatus" aria-live="polite">Connecting to reports…</span>
+<main class="main">
+  <header class="topbar">
+    <div class="crumb">NIGRANI <span>/</span> <b>Live Map</b></div>
+    <div class="top-actions"><span class="location">● Delhi</span><button class="icon-button" aria-label="Notifications" type="button">♧</button></div>
+  </header>
+  <section class="page-head">
+    <div>
+      <div class="eyebrow">Community safety · Map view</div>
+      <h1>The city, <span>at a glance.</span></h1>
+      <p>Explore submitted reports. Markers appear when reports include valid location coordinates.</p>
     </div>
+    <a class="primary-btn" href="report.html">＋ Report a hazard</a>
+  </section>
 
-    <button class="refresh" id="refreshMap" type="button">
-      ↻ Refresh reports
-    </button>
+  <div class="toolbar-row">
+    <div class="live-pill"><span class="dot"></span><span id="mapStatus" aria-live="polite">Connecting to reports…</span></div>
+    <button class="ghost-btn" id="refreshMap" type="button">↻ Refresh reports</button>
   </div>
 
   <div class="layout">
-
-    <section class="map-card" aria-label="Community report map">
-
-      <div class="card-head">
-        <h2>Report locations</h2>
+    <section class="panel map-panel" aria-label="Community report map">
+      <div class="panel-head">
+        <h2 class="panel-title"><b>●</b> Report locations</h2>
         <span class="small-label">OpenStreetMap</span>
       </div>
-
-      <div
-        id="dynamicMap"
-        role="application"
-        aria-label="Map showing submitted reports"
-      ></div>
-
+      <div id="dynamicMap" role="application" aria-label="Map showing submitted reports"></div>
       <div class="map-legend">
-        <span class="legend-item">
-          <i class="legend-dot" style="background:#e34f4f"></i>
-          Critical / high
-        </span>
-
-        <span class="legend-item">
-          <i class="legend-dot" style="background:#e99a2d"></i>
-          Medium
-        </span>
-
-        <span class="legend-item">
-          <i class="legend-dot" style="background:#5c9c46"></i>
-          Low / other
-        </span>
+        <span class="legend-item"><i class="legend-dot" style="background:#e34f4f"></i>Critical / high</span>
+        <span class="legend-item"><i class="legend-dot" style="background:#e99a2d"></i>Medium</span>
+        <span class="legend-item"><i class="legend-dot" style="background:#5c9c46"></i>Low / other</span>
       </div>
-
       <div class="error" id="mapError" role="status"></div>
-
     </section>
 
     <aside class="side-stack">
-
-      <section class="side-card">
-        <div class="card-head">
-          <h2>Report overview</h2>
-          <span class="small-label">Live API</span>
-        </div>
-
-        <div class="stats">
-
-          <div class="stat">
-            <div class="stat-label">All reports</div>
-            <div class="stat-value" id="statTotal">—</div>
-            <div class="stat-note">Submitted reports</div>
-          </div>
-
-          <div class="stat">
-            <div class="stat-label">Critical / high</div>
-            <div class="stat-value" id="statCritical">—</div>
-            <div class="stat-note">Higher urgency</div>
-          </div>
-
-          <div class="stat">
-            <div class="stat-label">Medium</div>
-            <div class="stat-value" id="statMedium">—</div>
-            <div class="stat-note">Moderate urgency</div>
-          </div>
-
-          <div class="stat">
-            <div class="stat-label">Low / other</div>
-            <div class="stat-value" id="statLow">—</div>
-            <div class="stat-note">Other reports</div>
-          </div>
-
+      <section class="panel">
+        <div class="panel-head"><h2 class="panel-title"><b>▥</b> Report overview</h2><span class="chip">Live API</span></div>
+        <div class="mini-stats">
+          <div class="mini"><label>All reports</label><strong id="statTotal">—</strong></div>
+          <div class="mini red"><label>Critical / high</label><strong id="statCritical">—</strong></div>
+          <div class="mini amber"><label>Medium</label><strong id="statMedium">—</strong></div>
+          <div class="mini green"><label>Low / other</label><strong id="statLow">—</strong></div>
         </div>
       </section>
 
-      <section class="side-card status-card">
-
-        <h3>Map information</h3>
-
-        <p>
-          This map shows reports returned by NIGRANI's backend.
-          Missing markers don't mean an area is hazard-free.
-        </p>
-
-        <div class="status-row">
-          <strong>Mapped reports</strong>
-          <span id="mappedCount">—</span>
-        </div>
-
-        <div class="status-row">
-          <strong>Last refreshed</strong>
-          <span id="lastUpdated">Not yet</span>
-        </div>
-
-        <div class="status-row">
-          <strong>Map data</strong>
-          <span>OpenStreetMap</span>
-        </div>
-
+      <section class="panel info-card">
+        <div class="panel-head"><h2 class="panel-title"><b style="color:#d99b28">ϟ</b> Map information</h2></div>
+        <p>This map shows reports returned by NIGRANI's backend. Missing markers don't mean an area is hazard-free.</p>
+        <div class="status-row"><strong>Mapped reports</strong><span id="mappedCount">—</span></div>
+        <div class="status-row"><strong>Last refreshed</strong><span id="lastUpdated">Not yet</span></div>
+        <div class="status-row"><strong>Map data</strong><span>OpenStreetMap</span></div>
       </section>
-
     </aside>
-
   </div>
 
-  <p class="note">
-    Map tiles © OpenStreetMap contributors. Locations are shown only when valid coordinates are available.
-  </p>
-
+  <p class="note">Map tiles © OpenStreetMap contributors. Locations are shown only when valid coordinates are available.</p>
+  <footer class="footer"><span>© <span id="year"></span> NIGRANI · Civic Intelligence</span><span><a href="report.html">Report an issue</a> · <a href="map.html">Explore map</a> · <a href="feed.html">Reports feed</a></span></footer>
 </main>
-
-<footer>
-  <div class="wrap">
-    NIGRANI · Civic intelligence for safer streets.
-  </div>
-</footer>
-
+</div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-
+<script src="script.js"></script>
 <script>
 (() => {
   'use strict';
@@ -668,6 +157,14 @@
   ).addTo(map);
 
   const markers = L.layerGroup().addTo(map);
+
+  // Support links from the public feed: map.html?lat=..&lng=..
+  const params = new URLSearchParams(window.location.search);
+  const focusLat = parseFloat(params.get('lat'));
+  const focusLng = parseFloat(params.get('lng'));
+  const focus = (Number.isFinite(focusLat) && Number.isFinite(focusLng) &&
+    Math.abs(focusLat) <= 90 && Math.abs(focusLng) <= 180)
+    ? [focusLat, focusLng] : null;
 
   function normalize(value) {
     return String(value ?? '').trim().toLowerCase();
@@ -946,7 +443,9 @@
       mapStatus.textContent =
         `${reports.length} report${reports.length === 1 ? '' : 's'} loaded`;
 
-      if (bounds.length) {
+      if (focus) {
+        map.setView(focus, 16);
+      } else if (bounds.length) {
         map.fitBounds(bounds, {
           padding: [30, 30],
           maxZoom: 14
@@ -989,9 +488,9 @@
     map.invalidateSize();
   });
 
+  document.getElementById('year') && (document.getElementById('year').textContent = new Date().getFullYear());
   refreshReports();
 })();
 </script>
-
 </body>
 </html>
